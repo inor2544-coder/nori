@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Somay Recing - Somay Lezat &amp; Terjangkau</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 60%, #90EE90 60%, #90EE90 75%, #8B4513 75%, #8B4513 100%);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 3%, transparent 5%),
+        radial-gradient(circle at 60% 25%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 4%, transparent 6%),
+        radial-gradient(circle at 80% 35%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.65) 3.5%, transparent 5.5%),
+        radial-gradient(circle at 15% 70%, rgba(34, 139, 34, 0.4) 0%, transparent 2%),
+        radial-gradient(circle at 25% 72%, rgba(34, 139, 34, 0.5) 0%, transparent 1.5%),
+        radial-gradient(circle at 35% 71%, rgba(34, 139, 34, 0.45) 0%, transparent 2.2%),
+        radial-gradient(circle at 45% 73%, rgba(34, 139, 34, 0.4) 0%, transparent 1.8%),
+        radial-gradient(circle at 55% 70%, rgba(34, 139, 34, 0.5) 0%, transparent 2%),
+        radial-gradient(circle at 65% 72%, rgba(34, 139, 34, 0.45) 0%, transparent 1.7%),
+        radial-gradient(circle at 75% 71%, rgba(34, 139, 34, 0.4) 0%, transparent 2.1%),
+        radial-gradient(circle at 85% 73%, rgba(34, 139, 34, 0.5) 0%, transparent 1.9%);
+      pointer-events: none;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 16px 24px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      z-index: 1000;
+      animation: slideIn 0.3s ease-out;
+      max-width: 300px;
+    }
+
+    .toast.success {
+      background-color: #10b981;
+    }
+
+    .toast.error {
+      background-color: #ef4444;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    .menu-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-primary {
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.02);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .loading-spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top: 3px solid white;
+      width: 20px;
+      height: 20px;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      margin-left: 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .menu-card svg {
+        width: 100px !important;
+        height: 100px !important;
+      }
+      
+      .toast {
+        left: 16px;
+        right: 16px;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .menu-card svg {
+        width: 80px !important;
+        height: 80px !important;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body>
+  <div id="app" class="min-h-full flex flex-col"></div>
+  <script>
+    const defaultConfig = {
+      background_color: "#fef3c7",
+      surface_color: "#ffffff",
+      text_color: "#1f2937",
+      primary_action_color: "#f59e0b",
+      secondary_action_color: "#d97706",
+      business_name: "Somay Recing",
+      tagline: "Somay Lezat & Terjangkau",
+      menu_item_1: "Somay Original",
+      menu_item_2: "Somay Pedas",
+      menu_item_3: "Somay Spesial",
+      contact_phone: "0812-3456-7890",
+      contact_address: "Jl. Kebonangung No. 123, Jakarta",
+      operating_hours: "09.00 - 17.00",
+      font_family: "Segoe UI",
+      font_size: 16
+    };
+
+    let currentUser = null;
+    let currentView = 'home';
+    let allRecords = [];
+
+    const menuItems = [
+      { id: 1, name: "Somay Original", price: 10000, description: "Somay klasik dengan saus kacang spesial" },
+      { id: 2, name: "Somay Pedas", price: 13000, description: "Somay dengan bumbu pedas yang menggigit" },
+      { id: 3, name: "Somay Spesial", price: 16000, description: "Somay premium dengan topping lengkap" }
+    ];
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.animation = 'fadeOut 0.3s ease-out';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    function renderApp() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const app = document.getElementById('app');
+      
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.fontFamily = `${fontFamily}, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif`;
+
+      if (currentView === 'home') {
+        app.innerHTML = `
+          <header style="background-color: ${primaryColor}; color: white; padding: 20px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div style="flex: 1; min-width: 200px;">
+                <h1 style="font-size: ${fontSize * 1.75}px; font-weight: bold; margin: 0; line-height: 1.2;">${config.business_name || defaultConfig.business_name}</h1>
+                <p style="font-size: ${fontSize * 0.85}px; margin: 6px 0 0 0; opacity: 0.95; line-height: 1.3;">${config.tagline || defaultConfig.tagline}</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                ${currentUser ? `
+                  <span style="font-size: ${fontSize * 0.9}px; padding: 8px 12px; background-color: rgba(255,255,255,0.2); border-radius: 6px; white-space: nowrap;">👤 ${currentUser}</span>
+                  <button onclick="logout()" style="font-size: ${fontSize * 0.9}px; padding: 8px 16px; background-color: ${secondaryColor}; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; white-space: nowrap;">Keluar</button>
+                ` : `
+                  <button onclick="showLogin()" style="font-size: ${fontSize * 0.9}px; padding: 10px 20px; background-color: white; color: ${primaryColor}; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; white-space: nowrap;">Masuk</button>
+                `}
+              </div>
+            </div>
+          </header>
+
+          <main style="max-width: 1200px; margin: 0 auto; padding: 32px 16px;">
+            <section style="margin-bottom: 48px;">
+              <h2 style="font-size: ${fontSize * 1.75}px; font-weight: bold; color: ${textColor}; margin-bottom: 24px; text-align: center; line-height: 1.3;">Menu Kami</h2>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+                ${menuItems.map((item, index) => {
+                  const configKey = `menu_item_${index + 1}`;
+                  const itemName = config[configKey] || item.name;
+                  return `
+                    <div class="menu-card" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;">
+                      <div style="width: 100%; height: 180px; background: linear-gradient(135deg, ${primaryColor}20, ${secondaryColor}20); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                        <svg width="120" height="120" viewBox="0 0 120 120" style="filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); max-width: 100%; height: auto;">
+                          <!-- Piring -->
+                          <ellipse cx="60" cy="85" rx="50" ry="12" fill="${primaryColor}" opacity="0.3"/>
+                          <ellipse cx="60" cy="83" rx="50" ry="12" fill="${surfaceColor}" stroke="${primaryColor}" stroke-width="2"/>
+                          
+                          <!-- Somay 1 -->
+                          <ellipse cx="45" cy="65" rx="12" ry="8" fill="#FCD34D" stroke="${secondaryColor}" stroke-width="1.5"/>
+                          <ellipse cx="45" cy="63" rx="12" ry="6" fill="#FDE68A"/>
+                          <path d="M 40 63 Q 45 58 50 63" stroke="${secondaryColor}" stroke-width="1" fill="none"/>
+                          
+                          <!-- Somay 2 -->
+                          <ellipse cx="60" cy="60" rx="13" ry="9" fill="#FCD34D" stroke="${secondaryColor}" stroke-width="1.5"/>
+                          <ellipse cx="60" cy="58" rx="13" ry="7" fill="#FDE68A"/>
+                          <path d="M 54 58 Q 60 53 66 58" stroke="${secondaryColor}" stroke-width="1" fill="none"/>
+                          
+                          <!-- Somay 3 -->
+                          <ellipse cx="75" cy="65" rx="12" ry="8" fill="#FCD34D" stroke="${secondaryColor}" stroke-width="1.5"/>
+                          <ellipse cx="75" cy="63" rx="12" ry="6" fill="#FDE68A"/>
+                          <path d="M 70 63 Q 75 58 80 63" stroke="${secondaryColor}" stroke-width="1" fill="none"/>
+                          
+                          <!-- Saus kacang -->
+                          <ellipse cx="60" cy="75" rx="8" ry="3" fill="#8B4513" opacity="0.6"/>
+                          <ellipse cx="48" cy="73" rx="5" ry="2" fill="#8B4513" opacity="0.5"/>
+                          <ellipse cx="72" cy="73" rx="5" ry="2" fill="#8B4513" opacity="0.5"/>
+                          
+                          <!-- Garnish (daun) -->
+                          <path d="M 55 55 Q 53 50 55 48 Q 57 50 55 55" fill="#10B981" opacity="0.7"/>
+                          <path d="M 65 52 Q 67 48 69 50 Q 67 52 65 52" fill="#10B981" opacity="0.7"/>
+                        </svg>
+                      </div>
+                      <div style="padding: 20px;">
+                        <h3 style="font-size: ${fontSize * 1.2}px; font-weight: bold; color: ${textColor}; margin-bottom: 8px; text-align: center; line-height: 1.3;">${itemName}</h3>
+                        <p style="font-size: ${fontSize * 0.85}px; color: ${textColor}; opacity: 0.7; margin-bottom: 12px; text-align: center; line-height: 1.4;">${item.description}</p>
+                        <p style="font-size: ${fontSize * 1.4}px; font-weight: bold; color: ${primaryColor}; text-align: center; margin-bottom: 16px;">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        <button onclick="orderItem(${item.id}, '${itemName}', ${item.price})" class="btn-primary" style="width: 100%; font-size: ${fontSize * 0.95}px; padding: 12px; background-color: ${primaryColor}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Pesan Sekarang</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            ${currentUser && currentUser === 'admin' ? `
+              <section style="margin-bottom: 48px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+                  <h2 style="font-size: ${fontSize * 1.75}px; font-weight: bold; color: ${textColor}; line-height: 1.3;">Catatan Penjualan</h2>
+                  <button onclick="showSalesReport()" style="font-size: ${fontSize * 0.9}px; padding: 10px 20px; background-color: ${secondaryColor}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; white-space: nowrap;">Lihat Laporan</button>
+                </div>
+                <div id="sales-list" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"></div>
+              </section>
+            ` : ''}
+
+            <section style="background-color: ${surfaceColor}; border-radius: 12px; padding: 24px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 48px;">
+              <h2 style="font-size: ${fontSize * 1.75}px; font-weight: bold; color: ${textColor}; margin-bottom: 24px; text-align: center; line-height: 1.3;">Komentar Pelanggan</h2>
+              
+              <div id="comments-list" style="max-width: 800px; margin: 0 auto 32px auto;"></div>
+
+              <div style="max-width: 600px; margin: 0 auto; padding-top: 24px; border-top: 2px solid #e5e7eb;">
+                <h3 style="font-size: ${fontSize * 1.25}px; font-weight: bold; color: ${textColor}; margin-bottom: 16px; text-align: center; line-height: 1.3;">Tulis Komentar Anda</h3>
+                <form id="comment-form">
+                  <div style="margin-bottom: 16px;">
+                    <label for="comment-name" style="display: block; font-size: ${fontSize * 0.95}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Nama Anda</label>
+                    <input type="text" id="comment-name" required style="width: 100%; font-size: ${fontSize * 0.95}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+                  </div>
+                  <div style="margin-bottom: 16px;">
+                    <label for="comment-rating" style="display: block; font-size: ${fontSize * 0.95}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Rating</label>
+                    <div id="rating-stars" style="display: flex; gap: 8px; margin-bottom: 8px;">
+                      <span class="rating-star" data-rating="1" style="font-size: 32px; cursor: pointer; user-select: none;">⭐</span>
+                      <span class="rating-star" data-rating="2" style="font-size: 32px; cursor: pointer; user-select: none;">⭐</span>
+                      <span class="rating-star" data-rating="3" style="font-size: 32px; cursor: pointer; user-select: none;">⭐</span>
+                      <span class="rating-star" data-rating="4" style="font-size: 32px; cursor: pointer; user-select: none;">⭐</span>
+                      <span class="rating-star" data-rating="5" style="font-size: 32px; cursor: pointer; user-select: none;">⭐</span>
+                    </div>
+                    <input type="hidden" id="comment-rating" value="5" required>
+                  </div>
+                  <div style="margin-bottom: 16px;">
+                    <label for="comment-message" style="display: block; font-size: ${fontSize * 0.95}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Komentar Anda</label>
+                    <textarea id="comment-message" required rows="4" style="width: 100%; font-size: ${fontSize * 0.95}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; resize: vertical; box-sizing: border-box;"></textarea>
+                  </div>
+                  <button type="submit" class="btn-primary" style="width: 100%; font-size: ${fontSize}px; padding: 14px; background-color: ${primaryColor}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Kirim Komentar</button>
+                </form>
+              </div>
+            </section>
+
+            <section style="background-color: ${surfaceColor}; border-radius: 12px; padding: 24px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 48px;">
+              <h2 style="font-size: ${fontSize * 1.75}px; font-weight: bold; color: ${textColor}; margin-bottom: 24px; text-align: center; line-height: 1.3;">Ada Pertanyaan?</h2>
+              <form id="question-form" style="max-width: 600px; margin: 0 auto;">
+                <div style="margin-bottom: 16px;">
+                  <label for="question-name" style="display: block; font-size: ${fontSize * 0.95}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Nama Anda</label>
+                  <input type="text" id="question-name" required style="width: 100%; font-size: ${fontSize * 0.95}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                  <label for="question-email" style="display: block; font-size: ${fontSize * 0.95}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Email</label>
+                  <input type="email" id="question-email" required style="width: 100%; font-size: ${fontSize * 0.95}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                  <label for="question-message" style="display: block; font-size: ${fontSize * 0.95}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Pertanyaan Anda</label>
+                  <textarea id="question-message" required rows="4" style="width: 100%; font-size: ${fontSize * 0.95}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; resize: vertical; box-sizing: border-box;"></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; font-size: ${fontSize}px; padding: 14px; background-color: ${primaryColor}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Kirim Pertanyaan</button>
+              </form>
+            </section>
+
+            <section style="background-color: ${surfaceColor}; border-radius: 12px; padding: 24px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              <h2 style="font-size: ${fontSize * 1.75}px; font-weight: bold; color: ${textColor}; margin-bottom: 24px; text-align: center; line-height: 1.3;">Hubungi Kami</h2>
+              <div style="display: flex; flex-direction: column; gap: 16px; max-width: 500px; margin: 0 auto;">
+                <div style="display: flex; align-items: start; gap: 12px;">
+                  <span style="font-size: 24px; flex-shrink: 0;">📞</span>
+                  <span style="font-size: ${fontSize * 0.95}px; color: ${textColor}; line-height: 1.5; word-break: break-word;">${config.contact_phone || defaultConfig.contact_phone}</span>
+                </div>
+                <div style="display: flex; align-items: start; gap: 12px;">
+                  <span style="font-size: 24px; flex-shrink: 0;">📍</span>
+                  <span style="font-size: ${fontSize * 0.95}px; color: ${textColor}; line-height: 1.5; word-break: break-word;">${config.contact_address || defaultConfig.contact_address}</span>
+                </div>
+                <div style="display: flex; align-items: start; gap: 12px;">
+                  <span style="font-size: 24px; flex-shrink: 0;">🕒</span>
+                  <span style="font-size: ${fontSize * 0.95}px; color: ${textColor}; line-height: 1.5; word-break: break-word;">${config.operating_hours || defaultConfig.operating_hours}</span>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          <footer style="background-color: ${textColor}; color: white; padding: 20px 16px; margin-top: 48px; text-align: center;">
+            <p style="font-size: ${fontSize * 0.85}px; margin: 0; line-height: 1.5;">© 2024 ${config.business_name || defaultConfig.business_name}. Semua hak dilindungi.</p>
+          </footer>
+        `;
+
+        const questionForm = document.getElementById('question-form');
+        if (questionForm) {
+          questionForm.addEventListener('submit', handleQuestionSubmit);
+        }
+
+        const commentForm = document.getElementById('comment-form');
+        if (commentForm) {
+          commentForm.addEventListener('submit', handleCommentSubmit);
+          setupRatingStars();
+        }
+
+        renderCommentsList();
+
+        if (currentUser === 'admin') {
+          renderSalesList();
+        }
+      }
+    }
+
+    function setupRatingStars() {
+      const stars = document.querySelectorAll('.rating-star');
+      const ratingInput = document.getElementById('comment-rating');
+      let selectedRating = 5;
+
+      function updateStars(rating) {
+        stars.forEach((star, index) => {
+          if (index < rating) {
+            star.textContent = '⭐';
+            star.style.opacity = '1';
+          } else {
+            star.textContent = '☆';
+            star.style.opacity = '0.3';
+          }
+        });
+      }
+
+      updateStars(selectedRating);
+
+      stars.forEach(star => {
+        star.addEventListener('click', () => {
+          selectedRating = parseInt(star.dataset.rating);
+          ratingInput.value = selectedRating;
+          updateStars(selectedRating);
+        });
+
+        star.addEventListener('mouseenter', () => {
+          const hoverRating = parseInt(star.dataset.rating);
+          updateStars(hoverRating);
+        });
+      });
+
+      document.getElementById('rating-stars').addEventListener('mouseleave', () => {
+        updateStars(selectedRating);
+      });
+    }
+
+    async function handleCommentSubmit(e) {
+      e.preventDefault();
+      
+      const submitButton = e.target.querySelector('button[type="submit"]');
+      const originalText = submitButton.textContent;
+      submitButton.disabled = true;
+      submitButton.innerHTML = `${originalText}<span class="loading-spinner"></span>`;
+
+      const name = document.getElementById('comment-name').value;
+      const rating = parseInt(document.getElementById('comment-rating').value);
+      const message = document.getElementById('comment-message').value;
+
+      const commentData = {
+        id: generateId(),
+        type: 'comment',
+        customer_name: name,
+        customer_email: '',
+        customer_phone: '',
+        item_name: '',
+        quantity: rating,
+        total_price: 0,
+        message: message,
+        status: 'approved',
+        created_at: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(commentData);
+
+      submitButton.disabled = false;
+      submitButton.textContent = originalText;
+
+      if (result.isOk) {
+        showToast('Komentar Anda telah dikirim!', 'success');
+        document.getElementById('comment-form').reset();
+        document.getElementById('comment-rating').value = '5';
+        setupRatingStars();
+      } else {
+        showToast('Gagal mengirim komentar. Silakan coba lagi.', 'error');
+      }
+    }
+
+    async function handleQuestionSubmit(e) {
+      e.preventDefault();
+      
+      const submitButton = e.target.querySelector('button[type="submit"]');
+      const originalText = submitButton.textContent;
+      submitButton.disabled = true;
+      submitButton.innerHTML = `${originalText}<span class="loading-spinner"></span>`;
+
+      const name = document.getElementById('question-name').value;
+      const email = document.getElementById('question-email').value;
+      const message = document.getElementById('question-message').value;
+
+      const questionData = {
+        id: generateId(),
+        type: 'question',
+        customer_name: name,
+        customer_email: email,
+        customer_phone: '',
+        item_name: '',
+        quantity: 0,
+        total_price: 0,
+        message: message,
+        status: 'pending',
+        created_at: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(questionData);
+
+      submitButton.disabled = false;
+      submitButton.textContent = originalText;
+
+      if (result.isOk) {
+        showToast('Pertanyaan Anda telah dikirim!', 'success');
+        document.getElementById('question-form').reset();
+      } else {
+        showToast('Gagal mengirim pertanyaan. Silakan coba lagi.', 'error');
+      }
+    }
+
+    function showLogin() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop';
+      modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px;';
+      
+      modal.innerHTML = `
+        <div class="modal-content" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 32px; max-width: 400px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+          <h2 style="font-size: ${fontSize * 1.5}px; font-weight: bold; color: ${textColor}; margin-bottom: 24px; text-align: center;">Masuk</h2>
+          <form id="login-form">
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; font-size: ${fontSize}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Nama Pengguna</label>
+              <input type="text" id="login-username" required style="width: 100%; font-size: ${fontSize}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 24px;">
+              <label style="display: block; font-size: ${fontSize}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Kata Sandi</label>
+              <input type="password" id="login-password" required style="width: 100%; font-size: ${fontSize}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="font-size: ${fontSize * 0.85}px; color: ${textColor}; opacity: 0.7; margin-bottom: 16px; padding: 12px; background-color: #fef3c7; border-radius: 6px;">
+              💡 Demo: gunakan "admin" atau nama apa saja untuk masuk
+            </div>
+            <div style="display: flex; gap: 12px;">
+              <button type="button" onclick="this.closest('.modal-backdrop').remove()" style="flex: 1; font-size: ${fontSize}px; padding: 12px; background-color: #e5e7eb; color: ${textColor}; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Batal</button>
+              <button type="submit" class="btn-primary" style="flex: 1; font-size: ${fontSize}px; padding: 12px; background-color: ${primaryColor}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Masuk</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.remove();
+        }
+      });
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value;
+        currentUser = username;
+        modal.remove();
+        showToast(`Selamat datang, ${username}!`, 'success');
+        renderApp();
+      });
+    }
+
+    function logout() {
+      currentUser = null;
+      showToast('Anda telah keluar', 'success');
+      renderApp();
+    }
+
+    function orderItem(itemId, itemName, price) {
+      if (!currentUser) {
+        showToast('Silakan masuk terlebih dahulu untuk memesan', 'error');
+        showLogin();
+        return;
+      }
+
+      const config = window.elementSdk?.config || defaultConfig;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop';
+      modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px;';
+      
+      modal.innerHTML = `
+        <div class="modal-content" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 32px; max-width: 500px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+          <h2 style="font-size: ${fontSize * 1.5}px; font-weight: bold; color: ${textColor}; margin-bottom: 24px; text-align: center;">Pesan ${itemName}</h2>
+          <form id="order-form">
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; font-size: ${fontSize}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Nama Lengkap</label>
+              <input type="text" id="order-name" value="${currentUser}" required style="width: 100%; font-size: ${fontSize}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; font-size: ${fontSize}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Email</label>
+              <input type="email" id="order-email" required style="width: 100%; font-size: ${fontSize}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; font-size: ${fontSize}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Nomor Telepon</label>
+              <input type="tel" id="order-phone" required style="width: 100%; font-size: ${fontSize}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; font-size: ${fontSize}px; color: ${textColor}; margin-bottom: 8px; font-weight: 500;">Jumlah Porsi</label>
+              <input type="number" id="order-quantity" value="1" min="1" required style="width: 100%; font-size: ${fontSize}px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 24px; padding: 16px; background-color: #fef3c7; border-radius: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 600;">Total Harga:</span>
+                <span id="total-price" style="font-size: ${fontSize * 1.5}px; color: ${primaryColor}; font-weight: bold;">Rp ${price.toLocaleString('id-ID')}</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+              <button type="button" onclick="this.closest('.modal-backdrop').remove()" style="flex: 1; font-size: ${fontSize}px; padding: 12px; background-color: #e5e7eb; color: ${textColor}; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Batal</button>
+              <button type="submit" class="btn-primary" style="flex: 1; font-size: ${fontSize}px; padding: 12px; background-color: ${primaryColor}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Konfirmasi Pesanan</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const quantityInput = modal.querySelector('#order-quantity');
+      const totalPriceEl = modal.querySelector('#total-price');
+
+      quantityInput.addEventListener('input', () => {
+        const quantity = parseInt(quantityInput.value) || 1;
+        const total = price * quantity;
+        totalPriceEl.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.remove();
+        }
+      });
+
+      document.getElementById('order-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const submitButton = e.target.querySelector('button[type="submit"]');
+        const originalText = submitButton.textContent;
+        submitButton.disabled = true;
+        submitButton.innerHTML = `${originalText}<span class="loading-spinner"></span>`;
+
+        const name = document.getElementById('order-name').value;
+        const email = document.getElementById('order-email').value;
+        const phone = document.getElementById('order-phone').value;
+        const quantity = parseInt(document.getElementById('order-quantity').value);
+        const totalPrice = price * quantity;
+
+        const orderData = {
+          id: generateId(),
+          type: 'order',
+          customer_name: name,
+          customer_email: email,
+          customer_phone: phone,
+          item_name: itemName,
+          quantity: quantity,
+          total_price: totalPrice,
+          message: '',
+          status: 'pending',
+          created_at: new Date().toISOString()
+        };
+
+        const result = await window.dataSdk.create(orderData);
+
+        submitButton.disabled = false;
+        submitButton.textContent = originalText;
+
+        if (result.isOk) {
+          modal.remove();
+          showToast('Pesanan berhasil dibuat!', 'success');
+          renderApp();
+        } else {
+          showToast('Gagal membuat pesanan. Silakan coba lagi.', 'error');
+        }
+      });
+    }
+
+    function renderCommentsList() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const commentsList = document.getElementById('comments-list');
+      if (!commentsList) return;
+
+      const comments = allRecords.filter(r => r.type === 'comment' && r.status === 'approved');
+
+      if (comments.length === 0) {
+        commentsList.innerHTML = `<p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.6; text-align: center; padding: 32px 16px; line-height: 1.5;">Belum ada komentar. Jadilah yang pertama berkomentar!</p>`;
+        return;
+      }
+
+      let html = '<div style="display: flex; flex-direction: column; gap: 16px;">';
+      
+      comments.forEach(comment => {
+        const date = new Date(comment.created_at);
+        const rating = comment.quantity || 5;
+        const stars = '⭐'.repeat(rating) + '☆'.repeat(5 - rating);
+        
+        html += `
+          <div style="padding: 20px; background-color: ${surfaceColor}; border: 2px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; gap: 12px; flex-wrap: wrap;">
+              <div>
+                <div style="font-size: ${fontSize * 1.1}px; font-weight: bold; color: ${textColor}; margin-bottom: 4px; line-height: 1.3;">${comment.customer_name}</div>
+                <div style="font-size: ${fontSize * 1.2}px; line-height: 1;">${stars}</div>
+              </div>
+              <div style="font-size: ${fontSize * 0.8}px; color: ${textColor}; opacity: 0.6; text-align: right; line-height: 1.3;">${date.toLocaleDateString('id-ID')}</div>
+            </div>
+            <p style="font-size: ${fontSize * 0.95}px; color: ${textColor}; line-height: 1.6; margin: 0; word-break: break-word;">${comment.message}</p>
+          </div>
+        `;
+      });
+      
+      html += '</div>';
+      commentsList.innerHTML = html;
+    }
+
+    function renderSalesList() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const salesList = document.getElementById('sales-list');
+      if (!salesList) return;
+
+      const orders = allRecords.filter(r => r.type === 'order');
+      const questions = allRecords.filter(r => r.type === 'question');
+
+      if (orders.length === 0 && questions.length === 0) {
+        salesList.innerHTML = `<p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.6; text-align: center;">Belum ada pesanan atau pertanyaan</p>`;
+        return;
+      }
+
+      let html = '';
+
+      if (orders.length > 0) {
+        html += `<h3 style="font-size: ${fontSize * 1.2}px; font-weight: bold; color: ${textColor}; margin-bottom: 16px; line-height: 1.3;">Pesanan (${orders.length})</h3>`;
+        html += '<div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px;">';
+        
+        orders.forEach(order => {
+          const date = new Date(order.created_at);
+          html += `
+            <div style="padding: 16px; border: 2px solid #e5e7eb; border-radius: 8px; display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 180px;">
+                <div style="font-size: ${fontSize * 1.05}px; font-weight: bold; color: ${textColor}; margin-bottom: 4px; line-height: 1.3;">${order.item_name} (${order.quantity}x)</div>
+                <div style="font-size: ${fontSize * 0.85}px; color: ${textColor}; opacity: 0.7; margin-bottom: 4px; line-height: 1.4; word-break: break-word;">${order.customer_name} - ${order.customer_phone}</div>
+                <div style="font-size: ${fontSize * 0.8}px; color: ${textColor}; opacity: 0.6; line-height: 1.3;">${date.toLocaleDateString('id-ID')} ${date.toLocaleTimeString('id-ID')}</div>
+              </div>
+              <div style="text-align: right; flex-shrink: 0;">
+                <div style="font-size: ${fontSize * 1.2}px; font-weight: bold; color: ${primaryColor}; margin-bottom: 8px; white-space: nowrap;">Rp ${order.total_price.toLocaleString('id-ID')}</div>
+                <span style="font-size: ${fontSize * 0.8}px; padding: 4px 12px; background-color: ${order.status === 'pending' ? '#fef3c7' : '#d1fae5'}; color: ${textColor}; border-radius: 12px; font-weight: 500; white-space: nowrap;">${order.status === 'pending' ? 'Menunggu' : 'Selesai'}</span>
+              </div>
+            </div>
+          `;
+        });
+        
+        html += '</div>';
+      }
+
+      if (questions.length > 0) {
+        html += `<h3 style="font-size: ${fontSize * 1.2}px; font-weight: bold; color: ${textColor}; margin-bottom: 16px; line-height: 1.3;">Pertanyaan (${questions.length})</h3>`;
+        html += '<div style="display: flex; flex-direction: column; gap: 12px;">';
+        
+        questions.forEach(question => {
+          const date = new Date(question.created_at);
+          html += `
+            <div style="padding: 16px; border: 2px solid #e5e7eb; border-radius: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+                <div style="font-size: ${fontSize * 1.05}px; font-weight: bold; color: ${textColor}; line-height: 1.3; word-break: break-word;">${question.customer_name}</div>
+                <span style="font-size: ${fontSize * 0.8}px; padding: 4px 12px; background-color: #fef3c7; color: ${textColor}; border-radius: 12px; font-weight: 500; white-space: nowrap; flex-shrink: 0;">Baru</span>
+              </div>
+              <div style="font-size: ${fontSize * 0.85}px; color: ${textColor}; opacity: 0.7; margin-bottom: 8px; line-height: 1.4; word-break: break-word;">${question.customer_email}</div>
+              <div style="font-size: ${fontSize * 0.95}px; color: ${textColor}; margin-bottom: 8px; padding: 12px; background-color: #f9fafb; border-radius: 6px; line-height: 1.5; word-break: break-word;">${question.message}</div>
+              <div style="font-size: ${fontSize * 0.8}px; color: ${textColor}; opacity: 0.6; line-height: 1.3;">${date.toLocaleDateString('id-ID')} ${date.toLocaleTimeString('id-ID')}</div>
+            </div>
+          `;
+        });
+        
+        html += '</div>';
+      }
+
+      salesList.innerHTML = html;
+    }
+
+    function showSalesReport() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const orders = allRecords.filter(r => r.type === 'order');
+      const totalRevenue = orders.reduce((sum, order) => sum + order.total_price, 0);
+      const totalOrders = orders.length;
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop';
+      modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px;';
+      
+      modal.innerHTML = `
+        <div class="modal-content" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 24px 20px; max-width: 600px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); max-height: 85%; overflow-y: auto;">
+          <h2 style="font-size: ${fontSize * 1.5}px; font-weight: bold; color: ${textColor}; margin-bottom: 24px; text-align: center; line-height: 1.3;">Laporan Penjualan</h2>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px;">
+            <div style="padding: 16px; background: linear-gradient(135deg, ${primaryColor}, ${config.secondary_action_color || defaultConfig.secondary_action_color}); border-radius: 12px; text-align: center; color: white;">
+              <div style="font-size: ${fontSize * 0.85}px; opacity: 0.9; margin-bottom: 8px; line-height: 1.3;">Total Pesanan</div>
+              <div style="font-size: ${fontSize * 1.8}px; font-weight: bold; line-height: 1.2;">${totalOrders}</div>
+            </div>
+            <div style="padding: 16px; background: linear-gradient(135deg, ${primaryColor}, ${config.secondary_action_color || defaultConfig.secondary_action_color}); border-radius: 12px; text-align: center; color: white;">
+              <div style="font-size: ${fontSize * 0.85}px; opacity: 0.9; margin-bottom: 8px; line-height: 1.3;">Total Pendapatan</div>
+              <div style="font-size: ${fontSize * 1.3}px; font-weight: bold; line-height: 1.2; word-break: break-word;">Rp ${totalRevenue.toLocaleString('id-ID')}</div>
+            </div>
+          </div>
+
+          <h3 style="font-size: ${fontSize * 1.2}px; font-weight: bold; color: ${textColor}; margin-bottom: 16px; line-height: 1.3;">Rincian Pesanan</h3>
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+            ${orders.length > 0 ? orders.map(order => {
+              const date = new Date(order.created_at);
+              return `
+                <div style="padding: 14px; border: 2px solid #e5e7eb; border-radius: 8px;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+                    <span style="font-size: ${fontSize * 0.95}px; font-weight: 600; color: ${textColor}; line-height: 1.3; word-break: break-word;">${order.item_name}</span>
+                    <span style="font-size: ${fontSize * 0.95}px; font-weight: bold; color: ${primaryColor}; white-space: nowrap; flex-shrink: 0;">Rp ${order.total_price.toLocaleString('id-ID')}</span>
+                  </div>
+                  <div style="font-size: ${fontSize * 0.8}px; color: ${textColor}; opacity: 0.7; line-height: 1.4; word-break: break-word;">${order.customer_name} - ${order.quantity} porsi</div>
+                  <div style="font-size: ${fontSize * 0.75}px; color: ${textColor}; opacity: 0.6; margin-top: 4px; line-height: 1.3;">${date.toLocaleDateString('id-ID')} ${date.toLocaleTimeString('id-ID')}</div>
+                </div>
+              `;
+            }).join('') : `<p style="font-size: ${fontSize * 0.95}px; color: ${textColor}; opacity: 0.6; text-align: center; line-height: 1.5;">Belum ada pesanan</p>`}
+          </div>
+
+          <button onclick="this.closest('.modal-backdrop').remove()" class="btn-primary" style="width: 100%; font-size: ${fontSize * 0.95}px; padding: 12px; background-color: ${primaryColor}; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Tutup</button>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.remove();
+        }
+      });
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allRecords = data;
+        if (currentView === 'home') {
+          renderCommentsList();
+          if (currentUser === 'admin') {
+            renderSalesList();
+          }
+        }
+      }
+    };
+
+    async function onConfigChange(config) {
+      renderApp();
+    }
+
+    async function init() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error("Failed to initialize data SDK");
+        return;
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  config.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  config.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  config.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["business_name", config.business_name || defaultConfig.business_name],
+            ["tagline", config.tagline || defaultConfig.tagline],
+            ["menu_item_1", config.menu_item_1 || defaultConfig.menu_item_1],
+            ["menu_item_2", config.menu_item_2 || defaultConfig.menu_item_2],
+            ["menu_item_3", config.menu_item_3 || defaultConfig.menu_item_3],
+            ["contact_phone", config.contact_phone || defaultConfig.contact_phone],
+            ["contact_address", config.contact_address || defaultConfig.contact_address],
+            ["operating_hours", config.operating_hours || defaultConfig.operating_hours]
+          ])
+        });
+      }
+
+      renderApp();
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99caa798f178ca88',t:'MTc2MjgzMTIzNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
